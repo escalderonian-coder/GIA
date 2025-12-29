@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAPSTONE - Exploring Gubat's Areas</title>
+    <!-- Load custom fonts from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+
+    <!-- Embedded CSS for Styling and Animations -->
+    <style>
+        :root {
+            --royal-blue: #4169e1;
+            --light-blue: #6c8ce4;
+            --black: #1a1a1a;
+            --dark-gray: #2a2a2a;
+            --white: #ffffff;
+            --red: #e74c3c;
+            --green: #2ecc71;
+            --rockwell-font: 'Roboto Slab', serif;
+            --montserrat-font: 'Montserrat', sans-serif;
+        }
+
+        /* Basic Reset and Global Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--black);
+            color: var(--white);
+            line-height: 1.6;
+            font-family: var(--montserrat-font);
+            overflow-x: hidden;
+        }
+
+        /* --- 1. Loading Screen --- */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--black);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 1;
+            transition: opacity 1s ease-out;
+        }
+
+        .loader {
+            font-size: 3em;
+            font-weight: 800;
+            color: var(--royal-blue);
+            animation: bounce-text 1.5s infinite alternate;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(65, 105, 225, 0.7);
+            font-family: var(--rockwell-font);
+        }
+
+        @keyframes bounce-text {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-20px); }
+        }
+
+        /* --- 2. Dynamic Navigation/Header --- */
+        #top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease-in-out;
+            background-color: rgba(26, 26, 26, 0.9);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid rgba(65, 105, 225, 0.3);
+        }
+
+        .nav-logo {
+            font-family: var(--rockwell-font);
+            font-size: 1.5em;
+            color: var(--royal-blue);
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            margin-left: 25px;
+            font-size: 0.9em;
+            font-weight: 500;
+            position: relative;
+            padding-bottom: 5px;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            display: block;
+            margin-top: 5px;
+            right: 0;
+            background: var(--royal-blue);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--royal-blue);
+        }
+        
+        .nav-links a:hover:after {
+            width: 100%;
+            left: 0;
+            background: var(--royal-blue);
+        }
+
+        /* Search Icon */
+        .nav-search-icon {
+            font-size: 1em;
+            width: 18px;
+            height: 18px;
+            color: var(--white);
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        
+        .nav-search-icon:hover {
+            color: var(--royal-blue);
+        }
+        
+        /* Search Modal */
+        .search-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding-top: 100px;
+        }
+
+        .search-modal.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .search-modal input {
+            width: 90%;
+            max-width: 600px;
+            padding: 15px 20px;
+            font-size: 1.2em;
+            border: 2px solid var(--royal-blue);
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .search-modal input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(65, 105, 225, 0.3);
+        }
+        
+        .search-modal input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Search Results */
+        .search-results {
+            width: 90%;
+            max-width: 600px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            display: none;
+        }
+
+        .search-results.visible {
+            display: block;
+        }
+
+        .search-result-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid transparent;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .search-result-item:hover {
+            background: rgba(65, 105, 225, 0.2);
+            border-left-color: var(--royal-blue);
+            transform: translateX(5px);
+        }
+
+        .result-title {
+            font-weight: bold;
+            color: var(--royal-blue);
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+
+        .result-preview {
+            font-size: 0.85em;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.4;
+        }
+
+        .highlight {
+            background-color: rgba(65, 105, 225, 0.3);
+            padding: 1px 3px;
+            border-radius: 2px;
+            font-weight: bold;
+        }
+
+        .no-results {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            padding: 20px;
+            font-size: 0.9em;
+        }
+
+        /* --- 3. Content Sections --- */
+        .content-section {
+            min-height: 100vh;
+            padding: 80px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+        
+        .section-title {
+            font-family: var(--rockwell-font);
+            font-size: 2.5em;
+            color: var(--royal-blue);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-subtitle {
+            font-family: var(--montserrat-font);
+            font-size: 1.2em;
+            margin-bottom: 40px;
+            max-width: 800px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Specific styling for the Hero/Homepage section */
+        #homepage {
+            background: linear-gradient(135deg, var(--black) 0%, #2a2a2a 100%);
+            padding-top: 120px;
+            border-bottom: 3px solid var(--royal-blue);
+            position: relative;
+        }
+        
+        #homepage .main-heading {
+            font-family: var(--rockwell-font);
+            color: var(--royal-blue);
+            font-size: clamp(2em, 5vw, 3.5em);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        #homepage .sub-heading-small {
+            font-family: var(--montserrat-font);
+            font-size: clamp(1em, 1.8vw, 1.5em);
+            color: var(--white);
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+
+        #homepage .sub-heading-large {
+            font-family: var(--rockwell-font);
+            font-size: clamp(1.5em, 3vw, 2.5em);
+            color: var(--white);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        /* School Information Styling */
+        #homepage .school-info {
+            font-family: var(--montserrat-font);
+            font-size: clamp(0.8em, 1.5vw, 1.1em);
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 30px;
+            line-height: 1.4;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* What is CAPSTONE Button - Bottom Right */
+        .what-is-capstone-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: rgba(65, 105, 225, 0.9);
+            color: var(--white);
+            border: none;
+            border-radius: 5px;
+            font-family: var(--montserrat-font);
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .what-is-capstone-btn:hover {
+            background: rgba(65, 105, 225, 1);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(65, 105, 225, 0.4);
+        }
+
+        /* CAPSTONE Description Modal */
+        .capstone-description-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 2001;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+
+        .capstone-description-modal.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .capstone-description-content {
+            background: var(--dark-gray);
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+            border: 2px solid var(--royal-blue);
+            box-shadow: 0 0 30px rgba(65, 105, 225, 0.3);
+            position: relative;
+        }
+
+        .capstone-description-content h3 {
+            color: var(--royal-blue);
+            font-family: var(--rockwell-font);
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .close-description {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            color: var(--white);
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s ease;
+        }
+
+        .close-description:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* AREA PAGE STYLING */
+        .area-page {
+            display: none;
+            padding-top: 100px;
+            min-height: 100vh;
+            background-color: var(--black);
+        }
+
+        .area-page.active {
+            display: block;
+        }
+
+        .area-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto 50px;
+            padding: 30px;
+        }
+
+        .area-image-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 2px solid var(--royal-blue);
+            position: relative;
+        }
+
+        .area-image-placeholder {
+            font-size: 3em;
+            color: rgba(255, 255, 255, 0.1);
+            font-family: var(--rockwell-font);
+            text-transform: uppercase;
+        }
+
+        .area-info {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 40px;
+            border: 2px solid var(--royal-blue);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .area-title {
+            font-family: var(--rockwell-font);
+            font-size: 4em;
+            color: var(--royal-blue);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            line-height: 1;
+            letter-spacing: 2px;
+        }
+
+        .area-definition {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 30px;
+        }
+
+        .back-to-areas-btn {
+            padding: 12px 25px;
+            background: rgba(65, 105, 225, 0.2);
+            color: var(--white);
+            border: 2px solid var(--royal-blue);
+            border-radius: 5px;
+            font-family: var(--montserrat-font);
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: fit-content;
+        }
+
+        .back-to-areas-btn:hover {
+            background: rgba(65, 105, 225, 0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(65, 105, 225, 0.2);
+        }
+
+        /* Barangays Grid */
+        .barangays-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .barangays-title {
+            font-family: var(--rockwell-font);
+            font-size: 2em;
+            color: var(--royal-blue);
+            margin-bottom: 40px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .barangays-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .barangay-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+        }
+
+        .barangay-item:hover {
+            background: rgba(65, 105, 225, 0.15);
+            border-color: var(--royal-blue);
+            transform: translateY(-8px);
+        }
+
+        .barangay-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--royal-blue);
+            margin-bottom: 15px;
+        }
+
+        .barangay-name {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .barangay-category {
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Barangay Detail Box */
+        .barangay-detail-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 2px solid var(--royal-blue);
+            box-shadow: 0 0 30px rgba(65, 105, 225, 0.1);
+            display: none;
+        }
+
+        .barangay-detail-box.visible {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .barangay-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .barangay-detail-title {
+            font-family: var(--rockwell-font);
+            font-size: 2em;
+            color: var(--royal-blue);
+        }
+
+        .barangay-detail-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .barangay-detail-image {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            color: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .barangay-detail-description {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            text-align: left;
+        }
+
+        .barangay-detail-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* AREAS SECTION STYLING */
+        .area-buttons-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            max-width: 1000px;
+        }
+
+        .area-btn {
+            padding: 15px 25px;
+            background: rgba(65, 105, 225, 0.2);
+            color: var(--white);
+            border: 2px solid var(--royal-blue);
+            border-radius: 8px;
+            font-family: var(--montserrat-font);
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 150px;
+            text-transform: uppercase;
+        }
+
+        .area-btn:hover {
+            background: rgba(65, 105, 225, 0.4);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(65, 105, 225, 0.2);
+        }
+
+        .area-btn.active {
+            background: var(--royal-blue);
+            box-shadow: 0 0 25px rgba(65, 105, 225, 0.5);
+        }
+
+        /* MATERIALS PAGE STYLING */
+        .materials-page {
+            display: none;
+            padding-top: 100px;
+            min-height: 100vh;
+            background-color: var(--black);
+        }
+
+        .materials-page.active {
+            display: block;
+        }
+
+        .materials-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto 50px;
+            padding: 30px;
+        }
+
+        .materials-image-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 2px solid var(--royal-blue);
+            position: relative;
+        }
+
+        .materials-image-placeholder {
+            font-size: 3em;
+            color: rgba(255, 255, 255, 0.1);
+            font-family: var(--rockwell-font);
+            text-transform: uppercase;
+        }
+
+        .materials-info {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 40px;
+            border: 2px solid var(--royal-blue);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .materials-title {
+            font-family: var(--rockwell-font);
+            font-size: 4em;
+            color: var(--royal-blue);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            line-height: 1;
+            letter-spacing: 2px;
+        }
+
+        .materials-definition {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 30px;
+        }
+
+        .back-to-materials-btn {
+            padding: 12px 25px;
+            background: rgba(65, 105, 225, 0.2);
+            color: var(--white);
+            border: 2px solid var(--royal-blue);
+            border-radius: 5px;
+            font-family: var(--montserrat-font);
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: fit-content;
+        }
+
+        .back-to-materials-btn:hover {
+            background: rgba(65, 105, 225, 0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(65, 105, 225, 0.2);
+        }
+
+        /* Material Types Grid */
+        .material-types-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .material-types-title {
+            font-family: var(--rockwell-font);
+            font-size: 2em;
+            color: var(--royal-blue);
+            margin-bottom: 40px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .material-types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .material-type-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+        }
+
+        .material-type-item:hover {
+            background: rgba(65, 105, 225, 0.15);
+            border-color: var(--royal-blue);
+            transform: translateY(-8px);
+        }
+
+        .material-type-name {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--royal-blue);
+            text-transform: uppercase;
+        }
+
+        .material-type-description {
+            font-size: 1em;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .material-type-suitability {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .suitability-badge {
+            padding: 5px 12px;
+            background: rgba(65, 105, 225, 0.2);
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            color: var(--royal-blue);
+            border: 1px solid rgba(65, 105, 225, 0.4);
+        }
+
+        .best-for-badge {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--green);
+            border-color: rgba(46, 204, 113, 0.4);
+        }
+
+        .suitability-label {
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 15px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Area Recommendations */
+        .area-recommendations {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 30px;
+            border: 2px solid var(--royal-blue);
+        }
+
+        .recommendations-title {
+            font-family: var(--rockwell-font);
+            font-size: 1.8em;
+            color: var(--royal-blue);
+            margin-bottom: 25px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .area-recommendation {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .area-recommendation h4 {
+            color: var(--royal-blue);
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .area-recommendation p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        /* Content blocks */
+        .content-block {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 800px;
+            text-align: left;
+            box-shadow: 0 0 20px rgba(65, 105, 225, 0.1);
+            margin: 20px 0;
+        }
+        
+        .content-block h3 {
+            font-family: var(--rockwell-font);
+            color: var(--royal-blue);
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        /* Interactive elements */
+        .cta-button {
+            padding: 12px 25px;
+            font-size: 1em;
+            background: linear-gradient(135deg, var(--royal-blue) 0%, #5a7fdb 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 5px;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(65, 105, 225, 0.3);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(65, 105, 225, 0.4);
+        }
+
+        .close-search {
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: color 0.2s ease;
+        }
+
+        .close-search:hover {
+            color: var(--royal-blue);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .area-header, .materials-header {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .area-title, .materials-title {
+                font-size: 3em;
+            }
+            
+            .area-image-container, .materials-image-container {
+                height: 300px;
+            }
+
+            .material-types-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            #top-nav {
+                padding: 10px 15px;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .section-title {
+                font-size: 2em;
+            }
+            
+            #homepage .main-heading {
+                font-size: clamp(1.8em, 4vw, 2.5em);
+            }
+            
+            .content-section {
+                padding: 60px 15px;
+            }
+            
+            .search-modal {
+                padding-top: 80px;
+            }
+            
+            #homepage .school-info {
+                font-size: clamp(0.7em, 1.2vw, 0.9em);
+            }
+            
+            .what-is-capstone-btn {
+                bottom: 10px;
+                right: 10px;
+                padding: 8px 15px;
+                font-size: 0.8em;
+            }
+            
+            .capstone-description-content {
+                padding: 20px;
+            }
+            
+            .area-buttons-container, .materials-buttons-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .area-btn, .material-btn {
+                width: 100%;
+                max-width: 250px;
+            }
+            
+            .barangays-grid, .material-types-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .barangay-detail-content {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+            
+            .barangay-detail-image {
+                height: 250px;
+                order: 1;
+            }
+            
+            .barangay-detail-description {
+                order: 2;
+            }
+            
+            .area-title, .materials-title {
+                font-size: 2.5em;
+            }
+            
+            .area-definition, .materials-definition {
+                font-size: 1.1em;
+            }
+
+            .recommendations-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .barangays-grid, .material-types-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .area-title, .materials-title {
+                font-size: 2em;
+            }
+            
+            .barangay-item, .material-type-item {
+                min-height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loader">GIA</div>
+    </div>
+
+    <!-- Main Content Section -->
+    <div id="main-content" style="display: none;">
+
+        <!-- Dynamic Navigation/Header -->
+        <nav id="top-nav">
+            <div class="nav-logo" onclick="goToHomepage()">GIA</div>
+            <div class="nav-links">
+                <a href="#homepage" onclick="scrollToSection(event)">HOMEPAGE</a>
+                <a href="#areas" onclick="scrollToSection(event)">AREAS</a>
+                <a href="#materials" onclick="scrollToSection(event)">MATERIALS</a>
+                <a href="#credits" onclick="scrollToSection(event)">CREDITS</a>
+                <a href="#features" onclick="scrollToSection(event)">FEATURES</a>
+            </div>
+            <!-- Search Icon -->
+            <div class="nav-search-icon" onclick="toggleSearchModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </div>
+        </nav>
+        
+        <!-- Search Modal -->
+        <div id="search-modal" class="search-modal">
+            <input type="text" id="modal-search-input" placeholder="Search for anything on this page..." onkeyup="performSearch()" autocomplete="off" />
+            <div id="search-results" class="search-results"></div>
+            <div class="close-search" onclick="toggleSearchModal()">
+                <span style="font-size: 1.5em; line-height: 0.5;">&times;</span> CLOSE
+            </div>
+        </div>
+
+        <!-- What is CAPSTONE Button -->
+        <button class="what-is-capstone-btn" onclick="toggleCapstoneDescription()">
+            ABOUT THE PROJECT?
+        </button>
+
+        <!-- CAPSTONE Description Modal -->
+        <div id="capstone-description-modal" class="capstone-description-modal">
+            <div class="capstone-description-content">
+                <button class="close-description" onclick="toggleCapstoneDescription()">&times;</button>
+                <h3>What is This CAPSTONE Project About?</h3>
+                <p>This Capstone project explores the diverse geographical and cultural areas of Gubat, Sorsogon. Through interactive exploration, users can discover different locations categorized by their environmental and developmental characteristics.</p>
+                <p>The project aims to showcase the unique features of each area - from coastal communities to rural landscapes, urban centers, forested regions, and mixed urban-rural zones - providing insights into the local geography, culture, and development patterns of Gubat.</p>
+            </div>
+        </div>
+
+        <!-- 1. HOMEPAGE / HERO SECTION -->
+        <section id="homepage" class="content-section">
+            <h1 class="main-heading">GUBAT INFRASTRUCTURE ADVISOR (GIA)</h1>
+            <p class="sub-heading-small">Affordable, Safe, and</p>
+            <p class="sub-heading-large">RESILIENT HOUSING</p>
+            
+            <!-- School Information -->
+            <div class="school-info">
+                GUBAT NATIONAL HIGH SCHOOL<br>
+                DIVISION OF SORSOGON
+            </div>
+            
+            <!-- Updated button with Google Drive link -->
+            <a href="https://drive.google.com/file/d/1IhJx6lij4Sqj8eHDxcNTrQkSMER_DM2o/view?usp=drive_link" 
+               target="_blank" 
+               rel="noopener noreferrer" 
+               class="cta-button">
+                VIEW PROJECT DOCUMENTATION
+            </a>
+        </section>
+
+        <!-- 2. AREAS SECTION -->
+        <section id="areas" class="content-section" style="background-color: #0e033f;">
+            <h2 class="section-title">EXPLORE GUBAT'S AREAS</h2>
+            <p class="section-subtitle">Click on an area type to discover locations in Gubat that fall under that category</p>
+            
+            <!-- Area Buttons -->
+            <div class="area-buttons-container">
+                <button class="area-btn" onclick="openAreaPage('coastal')">COASTAL</button>
+                <button class="area-btn" onclick="openAreaPage('rural')">RURAL</button>
+                <button class="area-btn" onclick="openAreaPage('urban')">URBAN</button>
+                <button class="area-btn" onclick="openAreaPage('forest')">FOREST</button>
+                <button class="area-btn" onclick="openAreaPage('urban-rural')">URBAN-RURAL</button>
+            </div>
+            
+            <!-- Placeholder text for the areas section -->
+            <div style="max-width: 800px; margin-top: 40px;">
+                <p style="color: rgba(255, 255, 255, 0.7); font-size: 1.1em;">
+                    Select an area type above to explore specific barangays and locations within Gubat, Sorsogon. Each area type represents a distinct geographical and cultural zone with unique characteristics and features.
+                </p>
+            </div>
+        </section>
+
+        <!-- 3. MATERIALS SECTION -->
+        <section id="materials" class="content-section" style="background-color: #2a0e3f;">
+            <h2 class="section-title">BUILDING MATERIALS GUIDE</h2>
+            <p class="section-subtitle">Explore construction materials suitable for different areas in Gubat</p>
+            
+            <!-- Materials Buttons -->
+            <div class="area-buttons-container materials-buttons-container">
+                <button class="area-btn" onclick="openMaterialsPage('roofing')">ROOFING</button>
+                <button class="area-btn" onclick="openMaterialsPage('foundation')">FOUNDATION</button>
+                <button class="area-btn" onclick="openMaterialsPage('flooring')">FLOORING</button>
+                <button class="area-btn" onclick="openMaterialsPage('frame')">FRAME</button>
+                <button class="area-btn" onclick="openMaterialsPage('walls')">WALLS</button>
+            </div>
+            
+            <!-- Placeholder text for the materials section -->
+            <div style="max-width: 800px; margin-top: 40px;">
+                <p style="color: rgba(255, 255, 255, 0.7); font-size: 1.1em;">
+                    Select a material type above to explore different options suitable for construction in Gubat's various areas. Each material type includes recommendations for coastal, rural, urban, forest, and urban-rural zones.
+                </p>
+            </div>
+        </section>
+
+        <!-- AREA PAGES (Hidden by default) -->
+        
+        <!-- Coastal Area Page -->
+        <div id="coastal-page" class="area-page">
+            <div class="area-header">
+                <div class="area-image-container">
+                    <div class="area-image-placeholder">COASTAL AREA</div>
+                </div>
+                <div class="area-info">
+                    <h1 class="area-title">COASTAL</h1>
+                    <p class="area-definition">
+                        Coastal areas in Gubat are characterized by their proximity to the sea, featuring beaches, fishing communities, and marine ecosystems. These areas are vital for fishing, tourism, and biodiversity conservation, with communities that have developed unique cultural practices adapted to coastal living.
+                    </p>
+                    <button class="back-to-areas-btn" onclick="goBackToAreas()">BACK TO AREAS</button>
+                </div>
+            </div>
+            
+            <div class="barangays-section">
+                <h2 class="barangays-title">BARANGAYS IN COASTAL AREAS</h2>
+                <div id="coastal-barangays" class="barangays-grid">
+                    <!-- Coastal barangays will be populated by JavaScript -->
+                </div>
+                
+                <!-- Barangay Detail Box -->
+                <div id="coastal-barangay-detail" class="barangay-detail-box">
+                    <div class="barangay-detail-header">
+                        <h3 class="barangay-detail-title">Barangay Name</h3>
+                        <span class="detail-category">COASTAL AREA</span>
+                    </div>
+                    <div class="barangay-detail-content">
+                        <div class="barangay-detail-image">
+                            [BARANGAY IMAGE]
+                        </div>
+                        <div class="barangay-detail-description">
+                            Detailed description of the barangay will appear here.
+                        </div>
+                    </div>
+                    <div class="barangay-detail-footer">
+                        <div class="detail-location">Gubat, Sorsogon</div>
+                        <div class="detail-type">Coastal Community</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rural Area Page -->
+        <div id="rural-page" class="area-page">
+            <div class="area-header">
+                <div class="area-image-container">
+                    <div class="area-image-placeholder">RURAL AREA</div>
+                </div>
+                <div class="area-info">
+                    <h1 class="area-title">RURAL</h1>
+                    <p class="area-definition">
+                        Rural areas in Gubat consist of agricultural lands, farming communities, and traditional settlements. These areas are characterized by agricultural activities, close-knit communities, and preservation of traditional practices. They play a crucial role in food production and maintaining cultural heritage.
+                    </p>
+                    <button class="back-to-areas-btn" onclick="goBackToAreas()">BACK TO AREAS</button>
+                </div>
+            </div>
+            
+            <div class="barangays-section">
+                <h2 class="barangays-title">BARANGAYS IN RURAL AREAS</h2>
+                <div id="rural-barangays" class="barangays-grid">
+                    <!-- Rural barangays will be populated by JavaScript -->
+                </div>
+                
+                <!-- Barangay Detail Box -->
+                <div id="rural-barangay-detail" class="barangay-detail-box">
+                    <div class="barangay-detail-header">
+                        <h3 class="barangay-detail-title">Barangay Name</h3>
+                        <span class="detail-category">RURAL AREA</span>
+                    </div>
+                    <div class="barangay-detail-content">
+                        <div class="barangay-detail-image">
+                            [BARANGAY IMAGE]
+                        </div>
+                        <div class="barangay-detail-description">
+                            Detailed description of the barangay will appear here.
+                        </div>
+                    </div>
+                    <div class="barangay-detail-footer">
+                        <div class="detail-location">Gubat, Sorsogon</div>
+                        <div class="detail-type">Agricultural Community</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Urban Area Page -->
+        <div id="urban-page" class="area-page">
+            <div class="area-header">
+                <div class="area-image-container">
+                    <div class="area-image-placeholder">URBAN AREA</div>
+                </div>
+                <div class="area-info">
+                    <h1 class="area-title">URBAN</h1>
+                    <p class="area-definition">
+                        Urban areas in Gubat represent the town center and developed zones with commercial establishments, government offices, educational institutions, and modern infrastructure. These areas serve as hubs for commerce, governance, education, and social services.
+                    </p>
+                    <button class="back-to-areas-btn" onclick="goBackToAreas()">BACK TO AREAS</button>
+                </div>
+            </div>
+            
+            <div class="barangays-section">
+                <h2 class="barangays-title">BARANGAYS IN URBAN AREAS</h2>
+                <div id="urban-barangays" class="barangays-grid">
+                    <!-- Urban barangays will be populated by JavaScript -->
+                </div>
+                
+                <!-- Barangay Detail Box -->
+                <div id="urban-barangay-detail" class="barangay-detail-box">
+                    <div class="barangay-detail-header">
+                        <h3 class="barangay-detail-title">Barangay Name</h3>
+                        <span class="detail-category">URBAN AREA</span>
+                    </div>
+                    <div class="barangay-detail-content">
+                        <div class="barangay-detail-image">
+                            [BARANGAY IMAGE]
+                        </div>
+                        <div class="barangay-detail-description">
+                            Detailed description of the barangay will appear here.
+                        </div>
+                    </div>
+                    <div class="barangay-detail-footer">
+                        <div class="detail-location">Gubat, Sorsogon</div>
+                        <div class="detail-type">Urban Center</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forest Area Page -->
+        <div id="forest-page" class="area-page">
+            <div class="area-header">
+                <div class="area-image-container">
+                    <div class="area-image-placeholder">FOREST AREA</div>
+                </div>
+                <div class="area-info">
+                    <h1 class="area-title">FOREST</h1>
+                    <p class="area-definition">
+                        Forest areas in Gubat include protected forests, watershed areas, and biodiversity-rich zones. These areas are essential for environmental conservation, water resource management, and maintaining ecological balance. They may also include areas with indigenous communities and eco-tourism sites.
+                    </p>
+                    <button class="back-to-areas-btn" onclick="goBackToAreas()">BACK TO AREAS</button>
+                </div>
+            </div>
+            
+            <div class="barangays-section">
+                <h2 class="barangays-title">BARANGAYS IN FOREST AREAS</h2>
+                <div id="forest-barangays" class="barangays-grid">
+                    <!-- Forest barangays will be populated by JavaScript -->
+                </div>
+                
+                <!-- Barangay Detail Box -->
+                <div id="forest-barangay-detail" class="barangay-detail-box">
+                    <div class="barangay-detail-header">
+                        <h3 class="barangay-detail-title">Barangay Name</h3>
+                        <span class="detail-category">FOREST AREA</span>
+                    </div>
+                    <div class="barangay-detail-content">
+                        <div class="barangay-detail-image">
+                            [BARANGAY IMAGE]
+                        </div>
+                        <div class="barangay-detail-description">
+                            Detailed description of the barangay will appear here.
+                        </div>
+                    </div>
+                    <div class="barangay-detail-footer">
+                        <div class="detail-location">Gubat, Sorsogon</div>
+                        <div class="detail-type">Forested Area</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Urban-Rural Area Page -->
+        <div id="urban-rural-page" class="area-page">
+            <div class="area-header">
+                <div class="area-image-container">
+                    <div class="area-image-placeholder">URBAN-RURAL AREA</div>
+                </div>
+                <div class="area-info">
+                    <h1 class="area-title">URBAN-RURAL</h1>
+                    <p class="area-definition">
+                        Urban-rural areas in Gubat represent transitional zones that combine characteristics of both urban and rural settings. These areas feature mixed land use, developing infrastructure, and communities that maintain rural lifestyles while accessing urban amenities. They often show rapid development and changing land use patterns.
+                    </p>
+                    <button class="back-to-areas-btn" onclick="goBackToAreas()">BACK TO AREAS</button>
+                </div>
+            </div>
+            
+            <div class="barangays-section">
+                <h2 class="barangays-title">BARANGAYS IN URBAN-RURAL AREAS</h2>
+                <div id="urban-rural-barangays" class="barangays-grid">
+                    <!-- Urban-rural barangays will be populated by JavaScript -->
+                </div>
+                
+                <!-- Barangay Detail Box -->
+                <div id="urban-rural-barangay-detail" class="barangay-detail-box">
+                    <div class="barangay-detail-header">
+                        <h3 class="barangay-detail-title">Barangay Name</h3>
+                        <span class="detail-category">URBAN-RURAL AREA</span>
+                    </div>
+                    <div class="barangay-detail-content">
+                        <div class="barangay-detail-image">
+                            [BARANGAY IMAGE]
+                        </div>
+                        <div class="barangay-detail-description">
+                            Detailed description of the barangay will appear here.
+                        </div>
+                    </div>
+                    <div class="barangay-detail-footer">
+                        <div class="detail-location">Gubat, Sorsogon</div>
+                        <div class="detail-type">Mixed-Use Area</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MATERIALS PAGES (Hidden by default) -->
+        
+        <!-- Roofing Materials Page -->
+        <div id="roofing-page" class="materials-page">
+            <div class="materials-header">
+                <div class="materials-image-container">
+                    <div class="materials-image-placeholder">ROOFING MATERIALS</div>
+                </div>
+                <div class="materials-info">
+                    <h1 class="materials-title">ROOFING</h1>
+                    <p class="materials-definition">
+                        Roofing materials protect buildings from weather elements. In Gubat, the choice of roofing depends on factors like climate, building design, and local availability. Different areas require different roofing solutions based on their specific environmental conditions.
+                    </p>
+                    <button class="back-to-materials-btn" onclick="goBackToMaterials()">BACK TO MATERIALS</button>
+                </div>
+            </div>
+            
+            <div class="material-types-section">
+                <h2 class="material-types-title">TYPES OF ROOFING MATERIALS</h2>
+                <div id="roofing-types" class="material-types-grid">
+                    <!-- Roofing types will be populated by JavaScript -->
+                </div>
+                
+                <!-- Area Recommendations -->
+                <div class="area-recommendations">
+                    <h3 class="recommendations-title">RECOMMENDATIONS FOR DIFFERENT AREAS</h3>
+                    <div class="recommendations-grid">
+                        <div class="area-recommendation">
+                            <h4>COASTAL AREAS</h4>
+                            <p>Corrugated metal roofs are best for their corrosion resistance and ability to withstand high winds and salt spray.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>RURAL AREAS</h4>
+                            <p>Traditional nipa or thatch roofs are suitable for their natural insulation and local availability.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>URBAN AREAS</h4>
+                            <p>Concrete or clay tiles offer durability and aesthetic appeal for urban buildings.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>FOREST AREAS</h4>
+                            <p>Metal roofs with protective coatings resist moisture and prevent fire hazards.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Foundation Materials Page -->
+        <div id="foundation-page" class="materials-page">
+            <div class="materials-header">
+                <div class="materials-image-container">
+                    <div class="materials-image-placeholder">FOUNDATION MATERIALS</div>
+                </div>
+                <div class="materials-info">
+                    <h1 class="materials-title">FOUNDATION</h1>
+                    <p class="materials-definition">
+                        Foundation materials provide structural support and stability to buildings. The choice depends on soil conditions, building load, and environmental factors. In Gubat, foundations must consider seismic activity and varying soil types across different areas.
+                    </p>
+                    <button class="back-to-materials-btn" onclick="goBackToMaterials()">BACK TO MATERIALS</button>
+                </div>
+            </div>
+            
+            <div class="material-types-section">
+                <h2 class="material-types-title">TYPES OF FOUNDATION MATERIALS</h2>
+                <div id="foundation-types" class="material-types-grid">
+                    <!-- Foundation types will be populated by JavaScript -->
+                </div>
+                
+                <!-- Area Recommendations -->
+                <div class="area-recommendations">
+                    <h3 class="recommendations-title">RECOMMENDATIONS FOR DIFFERENT AREAS</h3>
+                    <div class="recommendations-grid">
+                        <div class="area-recommendation">
+                            <h4>COASTAL AREAS</h4>
+                            <p>Reinforced concrete foundations with waterproofing are essential due to saltwater exposure and sandy soil.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>RURAL AREAS</h4>
+                            <p>Stone or concrete block foundations work well with stable agricultural soil conditions.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>URBAN AREAS</h4>
+                            <p>Deep concrete pile foundations for multi-story buildings on compacted urban soil.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>FOREST AREAS</h4>
+                            <p>Elevated foundations or concrete piers to accommodate uneven terrain and prevent moisture.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flooring Materials Page -->
+        <div id="flooring-page" class="materials-page">
+            <div class="materials-header">
+                <div class="materials-image-container">
+                    <div class="materials-image-placeholder">FLOORING MATERIALS</div>
+                </div>
+                <div class="materials-info">
+                    <h1 class="materials-title">FLOORING</h1>
+                    <p class="materials-definition">
+                        Flooring materials affect durability, comfort, and maintenance. In Gubat, flooring choices vary based on climate, usage patterns, and cultural preferences. Different areas may favor different materials based on local conditions and traditions.
+                    </p>
+                    <button class="back-to-materials-btn" onclick="goBackToMaterials()">BACK TO MATERIALS</button>
+                </div>
+            </div>
+            
+            <div class="material-types-section">
+                <h2 class="material-types-title">TYPES OF FLOORING MATERIALS</h2>
+                <div id="flooring-types" class="material-types-grid">
+                    <!-- Flooring types will be populated by JavaScript -->
+                </div>
+                
+                <!-- Area Recommendations -->
+                <div class="area-recommendations">
+                    <h3 class="recommendations-title">RECOMMENDATIONS FOR DIFFERENT AREAS</h3>
+                    <div class="recommendations-grid">
+                        <div class="area-recommendation">
+                            <h4>COASTAL AREAS</h4>
+                            <p>Ceramic tiles or polished concrete resist moisture and salt corrosion in humid coastal environments.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>RURAL AREAS</h4>
+                            <p>Hardwood or bamboo flooring provides natural insulation and comfort in traditional homes.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>URBAN AREAS</h4>
+                            <p>Porcelain tiles or engineered wood offer durability and modern aesthetics for urban dwellings.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>FOREST AREAS</h4>
+                            <p>Raised wooden floors with ventilation gaps prevent moisture buildup in humid forest conditions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Frame Materials Page -->
+        <div id="frame-page" class="materials-page">
+            <div class="materials-header">
+                <div class="materials-image-container">
+                    <div class="materials-image-placeholder">FRAME MATERIALS</div>
+                </div>
+                <div class="materials-info">
+                    <h1 class="materials-title">FRAME</h1>
+                    <p class="materials-definition">
+                        Structural framing provides the skeleton of buildings. Material choice affects strength, flexibility, and resistance to environmental stresses. In Gubat, framing must withstand typhoons, earthquakes, and varying climate conditions across different zones.
+                    </p>
+                    <button class="back-to-materials-btn" onclick="goBackToMaterials()">BACK TO MATERIALS</button>
+                </div>
+            </div>
+            
+            <div class="material-types-section">
+                <h2 class="material-types-title">TYPES OF FRAME MATERIALS</h2>
+                <div id="frame-types" class="material-types-grid">
+                    <!-- Frame types will be populated by JavaScript -->
+                </div>
+                
+                <!-- Area Recommendations -->
+                <div class="area-recommendations">
+                    <h3 class="recommendations-title">RECOMMENDATIONS FOR DIFFERENT AREAS</h3>
+                    <div class="recommendations-grid">
+                        <div class="area-recommendation">
+                            <h4>COASTAL AREAS</h4>
+                            <p>Galvanized steel frames resist corrosion from salt air and provide strength against coastal winds.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>RURAL AREAS</h4>
+                            <p>Treated hardwood frames offer traditional appeal and good performance in agricultural settings.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>URBAN AREAS</h4>
+                            <p>Reinforced concrete or steel frames provide the strength needed for multi-story urban buildings.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>FOREST AREAS</h4>
+                            <p>Pressure-treated timber frames withstand high humidity and integrate well with forest environments.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Walls Materials Page -->
+        <div id="walls-page" class="materials-page">
+            <div class="materials-header">
+                <div class="materials-image-container">
+                    <div class="materials-image-placeholder">WALL MATERIALS</div>
+                </div>
+                <div class="materials-info">
+                    <h1 class="materials-title">WALLS</h1>
+                    <p class="materials-definition">
+                        Wall materials provide enclosure, insulation, and aesthetic character to buildings. In Gubat, wall choices balance thermal comfort, durability, and cultural expression. Different areas may use different wall systems based on climate, available resources, and building traditions.
+                    </p>
+                    <button class="back-to-materials-btn" onclick="goBackToMaterials()">BACK TO MATERIALS</button>
+                </div>
+            </div>
+            
+            <div class="material-types-section">
+                <h2 class="material-types-title">TYPES OF WALL MATERIALS</h2>
+                <div id="walls-types" class="material-types-grid">
+                    <!-- Walls types will be populated by JavaScript -->
+                </div>
+                
+                <!-- Area Recommendations -->
+                <div class="area-recommendations">
+                    <h3 class="recommendations-title">RECOMMENDATIONS FOR DIFFERENT AREAS</h3>
+                    <div class="recommendations-grid">
+                        <div class="area-recommendation">
+                            <h4>COASTAL AREAS</h4>
+                            <p>Concrete hollow blocks with waterproof coatings protect against salt spray and high humidity.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>RURAL AREAS</h4>
+                            <p>Bamboo or wood panel walls provide natural insulation and traditional aesthetics.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>URBAN AREAS</h4>
+                            <p>Brick or concrete walls offer fire resistance and sound insulation in dense urban settings.</p>
+                        </div>
+                        <div class="area-recommendation">
+                            <h4>FOREST AREAS</h4>
+                            <p>Wood siding or composite panels withstand forest humidity while blending with natural surroundings.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. CREDITS SECTION -->
+        <section id="credits" class="content-section">
+            <h2 class="section-title">Credits</h2>
+            <p class="section-subtitle">The team dedicated to creating this Capstone project on Gubat's Areas</p>
+
+            <div class="content-block">
+                <h3>Project Team</h3>
+                <p><strong>Project Lead:</strong> Student Researchers</p>
+                <p><strong>Research Adviser:</strong> Gubat National High School Faculty</p>
+                <p><strong>Web Developer:</strong> Student Developers</p>
+                <p><strong>Data Collection:</strong> Field Research Team</p>
+                <p><strong>Photography & Documentation:</strong> Creative Documentation Team</p>
+                
+                <h3>Special Thanks</h3>
+                <p>To the Municipality of Gubat, local government officials, community leaders, and residents who shared their knowledge and insights about the different areas of Gubat.</p>
+                
+                <h3>Institutional Support</h3>
+                <p>Gubat National High School, Division of Sorsogon, Department of Education - Region V</p>
+            </div>
+        </section>
+
+        <!-- 5. FEATURES SECTION -->
+        <section id="features" class="content-section" style="background-color: #111;">
+            <h2 class="section-title">Project Features</h2>
+            <p class="section-subtitle">Key aspects of this interactive Capstone project</p>
+            
+            <div class="content-block">
+                <ul style="list-style: none; padding-left: 0;">
+                    <li style="margin-bottom: 15px; padding-left: 20px; position: relative;">
+                        <span style="position: absolute; left: 0; color: var(--royal-blue);">✓</span>
+                        <strong>Interactive Area Exploration:</strong> Click through different area categories to discover locations.
+                    </li>
+                    <li style="margin-bottom: 15px; padding-left: 20px; position: relative;">
+                        <span style="position: absolute; left: 0; color: var(--royal-blue);">✓</span>
+                        <strong>Building Materials Guide:</strong> Explore construction materials suitable for different areas.
+                    </li>
+                    <li style="margin-bottom: 15px; padding-left: 20px; position: relative;">
+                        <span style="position: absolute; left: 0; color: var(--royal-blue);">✓</span>
+                        <strong>Detailed Location Profiles:</strong> Each location includes descriptions and placeholder images.
+                    </li>
+                    <li style="margin-bottom: 15px; padding-left: 20px; position: relative;">
+                        <span style="position: absolute; left: 0; color: var(--royal-blue);">✓</span>
+                        <strong>Categorized Content:</strong> Locations organized into Coastal, Rural, Urban, Forest, and Urban-Rural areas.
+                    </li>
+                    <li style="margin-bottom: 15px; padding-left: 20px; position: relative;">
+                        <span style="position: absolute; left: 0; color: var(--royal-blue);">✓</span>
+                        <strong>Area-Specific Recommendations:</strong> Material suggestions tailored to each area type.
+                    </li>
+                    <li style="padding-left: 20px; position: relative;">
+                        <span style="position: absolute; left: 0; color: var(--royal-blue);">✓</span>
+                        <strong>Educational Resource:</strong> Valuable for students and researchers studying local geography and construction.
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Embedded JavaScript -->
+    <script>
+        // --- Data for Areas and Places ---
+        const areasData = {
+            coastal: {
+                name: "Coastal Areas",
+                definition: "Coastal areas in Gubat are characterized by their proximity to the sea, featuring beaches, fishing communities, and marine ecosystems. These areas are vital for fishing, tourism, and biodiversity conservation, with communities that have developed unique cultural practices adapted to coastal living.",
+                places: [
+                    { id: 1, name: "Rizal Beach", description: "A popular beach destination in Gubat known for its black sand and surfing spots. This area is a prime example of coastal development with tourism facilities and fishing activities coexisting." },
+                    { id: 2, name: "Barcelona Bay", description: "A scenic bay area with traditional fishing communities. The bay provides livelihood for local fishermen and serves as a natural harbor for small boats." },
+                    { id: 3, name: "Taytay Coastline", description: "Coastal area with unique rock formations and rich marine biodiversity. The coastline is protected as a marine sanctuary to preserve coral reefs and fish populations." },
+                    { id: 4, name: "Seaside Community", description: "Traditional fishing village showcasing coastal culture and architecture. Houses are built on stilts and the community has deep knowledge of maritime traditions." },
+                    { id: 5, name: "Marine Sanctuary", description: "Protected coastal area with diverse marine life including coral reefs, sea grasses, and various fish species. Conservation efforts here involve local community participation." }
+                ]
+            },
+            rural: {
+                name: "Rural Areas",
+                definition: "Rural areas in Gubat consist of agricultural lands, farming communities, and traditional settlements. These areas are characterized by agricultural activities, close-knit communities, and preservation of traditional practices. They play a crucial role in food production and maintaining cultural heritage.",
+                places: [
+                    { id: 1, name: "Agricultural Village", description: "Traditional farming community specializing in rice, corn, and root crops. Farming techniques passed down through generations are still practiced here." },
+                    { id: 2, name: "Mountain Barangay", description: "Upland community with terraced fields for vegetable farming. The area offers cooler climate and is known for its organic farming practices." },
+                    { id: 3, name: "Riverside Settlement", description: "Community living along riverbanks with unique water-based livelihoods including fishing and river transport. Traditional houses are adapted to seasonal flooding." },
+                    { id: 4, name: "Traditional Hamlet", description: "Small, close-knit community preserving traditional ways of life including folk medicine, handicrafts, and agricultural rituals." },
+                    { id: 5, name: "Farmland Area", description: "Expansive agricultural lands producing various crops including rice, vegetables, and fruits. The area features irrigation systems and cooperative farming practices." }
+                ]
+            },
+            urban: {
+                name: "Urban Areas",
+                definition: "Urban areas in Gubat represent the town center and developed zones with commercial establishments, government offices, educational institutions, and modern infrastructure. These areas serve as hubs for commerce, governance, education, and social services.",
+                places: [
+                    { id: 1, name: "Town Center", description: "Commercial and administrative hub of Gubat featuring the municipal hall, public market, and main business establishments. This area shows the most urban development." },
+                    { id: 2, name: "Market District", description: "Busy area with traditional and modern markets where agricultural products from rural areas are traded. The district is the economic heart of Gubat." },
+                    { id: 3, name: "Residential Zone", description: "Modern residential developments and housing projects with paved roads, electricity, and water supply systems. Shows urban planning in action." },
+                    { id: 4, name: "Educational Complex", description: "Area with schools, colleges, and educational facilities including Gubat National High School. This zone is focused on academic development." },
+                    { id: 5, name: "Commercial Strip", description: "Business district with various shops, restaurants, and service establishments. Features modern architecture and commercial activities." }
+                ]
+            },
+            forest: {
+                name: "Forest Areas",
+                definition: "Forest areas in Gubat include protected forests, watershed areas, and biodiversity-rich zones. These areas are essential for environmental conservation, water resource management, and maintaining ecological balance. They may also include areas with indigenous communities and eco-tourism sites.",
+                places: [
+                    { id: 1, name: "Protected Forest", description: "Conservation area with diverse flora and fauna including endemic species. The forest is protected to maintain biodiversity and ecological services." },
+                    { id: 2, name: "Watershed Area", description: "Forested region serving as water catchment for rivers and springs. This area is crucial for water supply and flood prevention in Gubat." },
+                    { id: 3, name: "Eco-Tourism Site", description: "Forest area developed for sustainable tourism with hiking trails, viewing decks, and educational facilities about forest ecology." },
+                    { id: 4, name: "Indigenous Territory", description: "Forest areas with indigenous community presence where traditional knowledge of forest management and conservation is preserved." },
+                    { id: 5, name: "Reforestation Project", description: "Area undergoing forest restoration efforts with community tree-planting activities and sustainable forestry practices." }
+                ]
+            },
+            "urban-rural": {
+                name: "Urban-Rural Areas",
+                definition: "Urban-rural areas in Gubat represent transitional zones that combine characteristics of both urban and rural settings. These areas feature mixed land use, developing infrastructure, and communities that maintain rural lifestyles while accessing urban amenities. They often show rapid development and changing land use patterns.",
+                places: [
+                    { id: 1, name: "Transition Zone", description: "Area blending urban and rural characteristics with residential areas adjacent to agricultural lands. Shows the interface between urban expansion and rural preservation." },
+                    { id: 2, name: "Suburban Community", description: "Residential area with rural atmosphere but proximity to urban center. Features larger lots, gardens, and a mix of modern and traditional housing." },
+                    { id: 3, name: "Mixed-Use Area", description: "Location combining residential, agricultural, and commercial uses. Shows innovative land use planning for sustainable development." },
+                    { id: 4, name: "Service Center", description: "Area providing services to both urban and rural populations including health centers, agricultural extension offices, and community facilities." },
+                    { id: 5, name: "Growth Corridor", description: "Developing area showing rapid urban-rural integration with new infrastructure, housing developments, and economic activities." }
+                ]
+            }
+        };
+
+        // --- Data for Materials ---
+        const materialsData = {
+            roofing: {
+                name: "Roofing",
+                definition: "Roofing materials protect buildings from weather elements. In Gubat, the choice of roofing depends on factors like climate, building design, and local availability. Different areas require different roofing solutions based on their specific environmental conditions.",
+                types: [
+                    { 
+                        id: 1, 
+                        name: "Corrugated Metal", 
+                        description: "Galvanized or coated metal sheets that provide excellent durability and weather resistance. Ideal for areas with high winds and heavy rainfall.",
+                        suitableFor: ["coastal", "urban", "forest"],
+                        bestFor: ["coastal"]
+                    },
+                    { 
+                        id: 2, 
+                        name: "Concrete Tiles", 
+                        description: "Heavy-duty tiles made from concrete that offer superior fire resistance and longevity. Good for permanent structures.",
+                        suitableFor: ["urban", "urban-rural"],
+                        bestFor: ["urban"]
+                    },
+                    { 
+                        id: 3, 
+                        name: "Nipa/Thatch", 
+                        description: "Traditional roofing made from dried palm leaves. Provides natural insulation and is sustainable but requires regular maintenance.",
+                        suitableFor: ["rural", "forest", "urban-rural"],
+                        bestFor: ["rural"]
+                    },
+                    { 
+                        id: 4, 
+                        name: "Clay Tiles", 
+                        description: "Classic roofing material with excellent thermal properties and long lifespan. Adds traditional aesthetic appeal.",
+                        suitableFor: ["urban", "urban-rural"],
+                        bestFor: ["urban"]
+                    },
+                    { 
+                        id: 5, 
+                        name: "Asphalt Shingles", 
+                        description: "Affordable and versatile roofing option with good water resistance. Easy to install and repair.",
+                        suitableFor: ["urban", "urban-rural", "rural"],
+                        bestFor: ["urban-rural"]
+                    }
+                ]
+            },
+            foundation: {
+                name: "Foundation",
+                definition: "Foundation materials provide structural support and stability to buildings. The choice depends on soil conditions, building load, and environmental factors. In Gubat, foundations must consider seismic activity and varying soil types across different areas.",
+                types: [
+                    { 
+                        id: 1, 
+                        name: "Reinforced Concrete", 
+                        description: "Steel-reinforced concrete provides maximum strength and durability. Essential for multi-story buildings and areas with seismic activity.",
+                        suitableFor: ["coastal", "urban", "forest"],
+                        bestFor: ["coastal"]
+                    },
+                    { 
+                        id: 2, 
+                        name: "Concrete Blocks", 
+                        description: "Hollow concrete blocks filled with reinforcement and concrete. Good for single-story structures and areas with stable soil.",
+                        suitableFor: ["rural", "urban-rural", "urban"],
+                        bestFor: ["rural"]
+                    },
+                    { 
+                        id: 3, 
+                        name: "Stone Foundation", 
+                        description: "Traditional foundation using locally available stones. Provides good drainage and is cost-effective for rural areas.",
+                        suitableFor: ["rural", "forest", "urban-rural"],
+                        bestFor: ["forest"]
+                    },
+                    { 
+                        id: 4, 
+                        name: "Wooden Piles", 
+                        description: "Pressure-treated wooden posts driven into ground. Suitable for areas with high water tables or uneven terrain.",
+                        suitableFor: ["forest", "coastal", "rural"],
+                        bestFor: ["forest"]
+                    },
+                    { 
+                        id: 5, 
+                        name: "Bamboo Posts", 
+                        description: "Traditional foundation using treated bamboo. Sustainable and flexible, good for lightweight structures.",
+                        suitableFor: ["rural", "forest"],
+                        bestFor: ["rural"]
+                    }
+                ]
+            },
+            flooring: {
+                name: "Flooring",
+                definition: "Flooring materials affect durability, comfort, and maintenance. In Gubat, flooring choices vary based on climate, usage patterns, and cultural preferences. Different areas may favor different materials based on local conditions and traditions.",
+                types: [
+                    { 
+                        id: 1, 
+                        name: "Ceramic Tiles", 
+                        description: "Durable and water-resistant flooring ideal for humid areas. Easy to clean and maintain.",
+                        suitableFor: ["coastal", "urban", "urban-rural"],
+                        bestFor: ["coastal"]
+                    },
+                    { 
+                        id: 2, 
+                        name: "Hardwood", 
+                        description: "Natural wood flooring that provides warmth and traditional appeal. Requires proper sealing in humid environments.",
+                        suitableFor: ["urban", "rural", "urban-rural"],
+                        bestFor: ["urban"]
+                    },
+                    { 
+                        id: 3, 
+                        name: "Bamboo", 
+                        description: "Sustainable flooring option that is harder than many hardwoods. Good for areas with bamboo resources.",
+                        suitableFor: ["rural", "forest", "urban-rural"],
+                        bestFor: ["forest"]
+                    },
+                    { 
+                        id: 4, 
+                        name: "Polished Concrete", 
+                        description: "Modern flooring option that is durable and cool in warm climates. Low maintenance and cost-effective.",
+                        suitableFor: ["urban", "coastal", "urban-rural"],
+                        bestFor: ["urban"]
+                    },
+                    { 
+                        id: 5, 
+                        name: "Vinyl Planks", 
+                        description: "Water-resistant synthetic flooring that mimics wood or tile. Good for areas prone to moisture.",
+                        suitableFor: ["coastal", "urban", "urban-rural"],
+                        bestFor: ["coastal"]
+                    }
+                ]
+            },
+            frame: {
+                name: "Frame",
+                definition: "Structural framing provides the skeleton of buildings. Material choice affects strength, flexibility, and resistance to environmental stresses. In Gubat, framing must withstand typhoons, earthquakes, and varying climate conditions across different zones.",
+                types: [
+                    { 
+                        id: 1, 
+                        name: "Steel Frame", 
+                        description: "Galvanized steel sections provide maximum strength and resistance to pests. Ideal for areas with termite problems.",
+                        suitableFor: ["coastal", "urban", "forest"],
+                        bestFor: ["coastal"]
+                    },
+                    { 
+                        id: 2, 
+                        name: "Reinforced Concrete", 
+                        description: "Concrete columns and beams for maximum structural integrity. Essential for earthquake-prone areas.",
+                        suitableFor: ["urban", "coastal", "urban-rural"],
+                        bestFor: ["urban"]
+                    },
+                    { 
+                        id: 3, 
+                        name: "Hardwood Timber", 
+                        description: "Traditional framing using local hardwood species. Provides natural beauty and good structural performance.",
+                        suitableFor: ["rural", "forest", "urban-rural"],
+                        bestFor: ["rural"]
+                    },
+                    { 
+                        id: 4, 
+                        name: "Bamboo Frame", 
+                        description: "Sustainable framing using treated bamboo poles. Flexible and earthquake-resistant.",
+                        suitableFor: ["rural", "forest", "urban-rural"],
+                        bestFor: ["forest"]
+                    },
+                    { 
+                        id: 5, 
+                        name: "Engineered Wood", 
+                        description: "Manufactured wood products like LVL or glulam. Consistent quality and good strength-to-weight ratio.",
+                        suitableFor: ["urban", "urban-rural", "rural"],
+                        bestFor: ["urban-rural"]
+                    }
+                ]
+            },
+            walls: {
+                name: "Walls",
+                definition: "Wall materials provide enclosure, insulation, and aesthetic character to buildings. In Gubat, wall choices balance thermal comfort, durability, and cultural expression. Different areas may use different wall systems based on climate, available resources, and building traditions.",
+                types: [
+                    { 
+                        id: 1, 
+                        name: "Concrete Hollow Blocks", 
+                        description: "Standard construction blocks that provide good thermal mass and fire resistance. Suitable for most building types.",
+                        suitableFor: ["coastal", "urban", "urban-rural"],
+                        bestFor: ["coastal"]
+                    },
+                    { 
+                        id: 2, 
+                        name: "Brick", 
+                        description: "Clay bricks that offer excellent durability and thermal properties. Traditional material with aesthetic appeal.",
+                        suitableFor: ["urban", "urban-rural"],
+                        bestFor: ["urban"]
+                    },
+                    { 
+                        id: 3, 
+                        name: "Wood Paneling", 
+                        description: "Natural wood boards for interior or exterior walls. Provides warmth and traditional character.",
+                        suitableFor: ["rural", "forest", "urban-rural"],
+                        bestFor: ["forest"]
+                    },
+                    { 
+                        id: 4, 
+                        name: "Bamboo", 
+                        description: "Split bamboo or bamboo panels for walls. Sustainable and provides natural ventilation.",
+                        suitableFor: ["rural", "forest", "urban-rural"],
+                        bestFor: ["rural"]
+                    },
+                    { 
+                        id: 5, 
+                        name: "Composite Panels", 
+                        description: "Manufactured panels with insulation core. Quick to install and provides good thermal performance.",
+                        suitableFor: ["urban", "coastal", "urban-rural"],
+                        bestFor: ["urban-rural"]
+                    }
+                ]
+            }
+        };
+
+        // --- Toggle CAPSTONE Description Modal ---
+        function toggleCapstoneDescription() {
+            const modal = document.getElementById('capstone-description-modal');
+            if (modal.classList.contains('visible')) {
+                modal.classList.remove('visible');
+            } else {
+                modal.classList.add('visible');
+            }
+        }
+
+        // --- Area Page Functions ---
+        function openAreaPage(areaType) {
+            // Hide all main sections
+            document.getElementById('homepage').style.display = 'none';
+            document.getElementById('areas').style.display = 'none';
+            document.getElementById('materials').style.display = 'none';
+            document.getElementById('credits').style.display = 'none';
+            document.getElementById('features').style.display = 'none';
+            
+            // Hide all area pages and materials pages
+            document.querySelectorAll('.area-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.querySelectorAll('.materials-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show the selected area page
+            document.getElementById(`${areaType}-page`).classList.add('active');
+            
+            // Get area data
+            const area = areasData[areaType];
+            
+            // Update the area page content
+            document.querySelector(`#${areaType}-page .area-title`).textContent = area.name.toUpperCase();
+            document.querySelector(`#${areaType}-page .area-definition`).textContent = area.definition;
+            
+            // Populate barangays grid
+            const barangaysGrid = document.getElementById(`${areaType}-barangays`);
+            barangaysGrid.innerHTML = '';
+            
+            area.places.forEach(place => {
+                const barangayItem = document.createElement('div');
+                barangayItem.className = 'barangay-item';
+                barangayItem.dataset.id = place.id;
+                barangayItem.onclick = () => showBarangayDetail(place.id, areaType);
+                
+                barangayItem.innerHTML = `
+                    <div class="barangay-number">${place.id}</div>
+                    <div class="barangay-name">${place.name}</div>
+                    <div class="barangay-category">${area.name}</div>
+                `;
+                
+                barangaysGrid.appendChild(barangayItem);
+            });
+            
+            // Hide barangay detail box
+            document.getElementById(`${areaType}-barangay-detail`).classList.remove('visible');
+            
+            // Scroll to top of the area page
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showBarangayDetail(placeId, areaType) {
+            // Update active barangay item
+            document.querySelectorAll(`#${areaType}-barangays .barangay-item`).forEach(item => {
+                item.classList.remove('active');
+                if (parseInt(item.dataset.id) === placeId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Get place data
+            const area = areasData[areaType];
+            const place = area.places.find(p => p.id === placeId);
+            
+            // Update barangay detail box
+            const detailBox = document.getElementById(`${areaType}-barangay-detail`);
+            detailBox.querySelector('.barangay-detail-title').textContent = place.name;
+            detailBox.querySelector('.detail-category').textContent = area.name.toUpperCase();
+            detailBox.querySelector('.barangay-detail-description').textContent = place.description;
+            
+            // Update image placeholder with area-specific text
+            const imageDiv = detailBox.querySelector('.barangay-detail-image');
+            imageDiv.textContent = `[${place.name.toUpperCase()} IMAGE]`;
+            
+            // Show detail box
+            detailBox.classList.add('visible');
+            
+            // Scroll to detail box if on mobile
+            if (window.innerWidth < 768) {
+                detailBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function goBackToAreas() {
+            // Hide all area pages
+            document.querySelectorAll('.area-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show main sections
+            document.getElementById('homepage').style.display = 'flex';
+            document.getElementById('areas').style.display = 'flex';
+            document.getElementById('materials').style.display = 'flex';
+            document.getElementById('credits').style.display = 'flex';
+            document.getElementById('features').style.display = 'flex';
+            
+            // Scroll to areas section
+            document.getElementById('areas').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // --- Materials Page Functions ---
+        function openMaterialsPage(materialType) {
+            // Hide all main sections
+            document.getElementById('homepage').style.display = 'none';
+            document.getElementById('areas').style.display = 'none';
+            document.getElementById('materials').style.display = 'none';
+            document.getElementById('credits').style.display = 'none';
+            document.getElementById('features').style.display = 'none';
+            
+            // Hide all area pages and materials pages
+            document.querySelectorAll('.area-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.querySelectorAll('.materials-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show the selected materials page
+            document.getElementById(`${materialType}-page`).classList.add('active');
+            
+            // Get material data
+            const material = materialsData[materialType];
+            
+            // Update the materials page content
+            document.querySelector(`#${materialType}-page .materials-title`).textContent = material.name.toUpperCase();
+            document.querySelector(`#${materialType}-page .materials-definition`).textContent = material.definition;
+            
+            // Populate material types grid
+            const materialTypesGrid = document.getElementById(`${materialType}-types`);
+            materialTypesGrid.innerHTML = '';
+            
+            material.types.forEach(materialTypeItem => {
+                const materialItem = document.createElement('div');
+                materialItem.className = 'material-type-item';
+                materialItem.dataset.id = materialTypeItem.id;
+                
+                // Create suitability badges
+                let suitabilityBadges = '';
+                materialTypeItem.suitableFor.forEach(area => {
+                    const isBestFor = materialTypeItem.bestFor.includes(area);
+                    suitabilityBadges += `<span class="suitability-badge ${isBestFor ? 'best-for-badge' : ''}">${area.toUpperCase()}</span>`;
+                });
+                
+                materialItem.innerHTML = `
+                    <div class="material-type-name">${materialTypeItem.name}</div>
+                    <div class="material-type-description">${materialTypeItem.description}</div>
+                    <div class="suitability-label">Suitable For:</div>
+                    <div class="material-type-suitability">${suitabilityBadges}</div>
+                `;
+                
+                materialTypesGrid.appendChild(materialItem);
+            });
+            
+            // Scroll to top of the materials page
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goBackToMaterials() {
+            // Hide all materials pages
+            document.querySelectorAll('.materials-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show main sections
+            document.getElementById('homepage').style.display = 'flex';
+            document.getElementById('areas').style.display = 'flex';
+            document.getElementById('materials').style.display = 'flex';
+            document.getElementById('credits').style.display = 'flex';
+            document.getElementById('features').style.display = 'flex';
+            
+            // Scroll to materials section
+            document.getElementById('materials').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function goToHomepage() {
+            // Hide all area pages and materials pages
+            document.querySelectorAll('.area-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.querySelectorAll('.materials-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show main sections
+            document.getElementById('homepage').style.display = 'flex';
+            document.getElementById('areas').style.display = 'flex';
+            document.getElementById('materials').style.display = 'flex';
+            document.getElementById('credits').style.display = 'flex';
+            document.getElementById('features').style.display = 'flex';
+            
+            // Scroll to homepage
+            document.getElementById('homepage').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // --- Search Functionality ---
+        const websiteContent = [
+            {
+                id: 'homepage-title',
+                title: 'CAPSTONE: Exploring Gubat\'s Areas',
+                content: 'Discover the diverse geographical and cultural landscape of Gubat. ONE AREA AT A TIME.',
+                section: 'homepage',
+                elementId: 'homepage'
+            },
+            {
+                id: 'school-info',
+                title: 'GUBAT NATIONAL HIGH SCHOOL',
+                content: 'GUBAT NATIONAL HIGH SCHOOL, DIVISION OF SORSOGON',
+                section: 'homepage',
+                elementId: 'homepage'
+            },
+            {
+                id: 'areas-title',
+                title: 'Explore Gubat\'s Areas',
+                content: 'Click on an area type to discover locations in Gubat that fall under that category.',
+                section: 'areas',
+                elementId: 'areas'
+            },
+            {
+                id: 'coastal-areas',
+                title: 'Coastal Areas',
+                content: 'Coastal areas of Gubat including beaches, bays, fishing communities, and marine sanctuaries.',
+                section: 'areas',
+                elementId: 'areas'
+            },
+            {
+                id: 'rural-areas',
+                title: 'Rural Areas',
+                content: 'Rural areas of Gubat including agricultural villages, mountain barangays, and farming communities.',
+                section: 'areas',
+                elementId: 'areas'
+            },
+            {
+                id: 'urban-areas',
+                title: 'Urban Areas',
+                content: 'Urban areas of Gubat including town center, market district, and commercial zones.',
+                section: 'areas',
+                elementId: 'areas'
+            },
+            {
+                id: 'forest-areas',
+                title: 'Forest Areas',
+                content: 'Forest areas of Gubat including protected forests, watershed areas, and eco-tourism sites.',
+                section: 'areas',
+                elementId: 'areas'
+            },
+            {
+                id: 'urban-rural-areas',
+                title: 'Urban-Rural Areas',
+                content: 'Transitional areas blending urban and rural characteristics in Gubat.',
+                section: 'areas',
+                elementId: 'areas'
+            },
+            {
+                id: 'materials-title',
+                title: 'Building Materials Guide',
+                content: 'Explore construction materials suitable for different areas in Gubat.',
+                section: 'materials',
+                elementId: 'materials'
+            },
+            {
+                id: 'roofing-materials',
+                title: 'Roofing Materials',
+                content: 'Roofing options including corrugated metal, concrete tiles, nipa thatch, clay tiles, and asphalt shingles.',
+                section: 'materials',
+                elementId: 'materials'
+            },
+            {
+                id: 'foundation-materials',
+                title: 'Foundation Materials',
+                content: 'Foundation options including reinforced concrete, concrete blocks, stone, wooden piles, and bamboo posts.',
+                section: 'materials',
+                elementId: 'materials'
+            },
+            {
+                id: 'flooring-materials',
+                title: 'Flooring Materials',
+                content: 'Flooring options including ceramic tiles, hardwood, bamboo, polished concrete, and vinyl planks.',
+                section: 'materials',
+                elementId: 'materials'
+            },
+            {
+                id: 'frame-materials',
+                title: 'Frame Materials',
+                content: 'Structural framing options including steel, reinforced concrete, hardwood timber, bamboo, and engineered wood.',
+                section: 'materials',
+                elementId: 'materials'
+            },
+            {
+                id: 'walls-materials',
+                title: 'Wall Materials',
+                content: 'Wall options including concrete hollow blocks, brick, wood paneling, bamboo, and composite panels.',
+                section: 'materials',
+                elementId: 'materials'
+            },
+            {
+                id: 'credits-title',
+                title: 'Credits',
+                content: 'The team dedicated to creating this Capstone project on Gubat\'s Areas.',
+                section: 'credits',
+                elementId: 'credits'
+            },
+            {
+                id: 'features-title',
+                title: 'Project Features',
+                content: 'Key aspects of this interactive Capstone project.',
+                section: 'features',
+                elementId: 'features'
+            }
+        ];
+
+        function performSearch() {
+            const searchInput = document.getElementById('modal-search-input');
+            const searchTerm = searchInput.value.trim().toLowerCase();
+            const resultsContainer = document.getElementById('search-results');
+            
+            resultsContainer.innerHTML = '';
+            
+            if (searchTerm.length < 2) {
+                resultsContainer.classList.remove('visible');
+                return;
+            }
+            
+            const filteredResults = websiteContent.filter(item => {
+                return item.title.toLowerCase().includes(searchTerm) || 
+                       item.content.toLowerCase().includes(searchTerm) ||
+                       item.section.toLowerCase().includes(searchTerm);
+            });
+            
+            if (filteredResults.length > 0) {
+                resultsContainer.classList.add('visible');
+                
+                filteredResults.forEach(result => {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'search-result-item';
+                    
+                    let preview = result.content;
+                    if (preview.length > 100) {
+                        preview = preview.substring(0, 100) + '...';
+                    }
+                    
+                    const highlightedPreview = highlightText(preview, searchTerm);
+                    
+                    resultItem.innerHTML = `
+                        <div class="result-title">${highlightText(result.title, searchTerm)}</div>
+                        <div class="result-preview">${highlightedPreview}</div>
+                        <div style="font-size: 0.7em; color: rgba(255,255,255,0.5); margin-top: 5px;">
+                            Section: ${result.section.charAt(0).toUpperCase() + result.section.slice(1)}
+                        </div>
+                    `;
+                    
+                    resultItem.addEventListener('click', () => {
+                        // If we're on an area or materials page, go back to main sections first
+                        const activeAreaPage = document.querySelector('.area-page.active');
+                        const activeMaterialsPage = document.querySelector('.materials-page.active');
+                        if (activeAreaPage || activeMaterialsPage) {
+                            goBackToAreas();
+                            setTimeout(() => {
+                                navigateToSearchResult(result.elementId);
+                            }, 300);
+                        } else {
+                            navigateToSearchResult(result.elementId);
+                        }
+                        toggleSearchModal();
+                    });
+                    
+                    resultsContainer.appendChild(resultItem);
+                });
+            } else {
+                resultsContainer.classList.add('visible');
+                resultsContainer.innerHTML = '<div class="no-results">No results found for "' + searchTerm + '"</div>';
+            }
+        }
+
+        function highlightText(text, searchTerm) {
+            if (!searchTerm) return text;
+            
+            const regex = new RegExp(`(${searchTerm})`, 'gi');
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        function navigateToSearchResult(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+                
+                element.style.boxShadow = '0 0 0 3px rgba(65, 105, 225, 0.5)';
+                element.style.transition = 'box-shadow 0.5s ease';
+                
+                setTimeout(() => {
+                    element.style.boxShadow = '';
+                }, 2000);
+            }
+        }
+
+        // --- Existing Functions ---
+        function scrollToSection(event) {
+            event.preventDefault();
+            // If we're on an area page or materials page, go back to main sections first
+            const activeAreaPage = document.querySelector('.area-page.active');
+            const activeMaterialsPage = document.querySelector('.materials-page.active');
+            if (activeAreaPage || activeMaterialsPage) {
+                goBackToAreas();
+                setTimeout(() => {
+                    const targetId = event.currentTarget.getAttribute('href');
+                    document.querySelector(targetId).scrollIntoView({ behavior: 'smooth' });
+                }, 300);
+            } else {
+                const targetId = event.currentTarget.getAttribute('href');
+                document.querySelector(targetId).scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        function toggleSearchModal() {
+            const modal = document.getElementById('search-modal');
+            const input = document.getElementById('modal-search-input');
+            const results = document.getElementById('search-results');
+            
+            if (modal.classList.contains('visible')) {
+                modal.classList.remove('visible');
+                input.value = '';
+                results.innerHTML = '';
+                results.classList.remove('visible');
+            } else {
+                modal.classList.add('visible');
+                input.focus();
+            }
+        }
+
+        // --- Initialize on DOM Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const loadingScreen = document.getElementById('loading-screen');
+            const mainContent = document.getElementById('main-content');
+            
+            setTimeout(() => {
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    mainContent.style.display = 'block';
+                }, 1000);
+            }, 1500);
+
+            // Close search modal when clicking outside
+            document.getElementById('search-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'search-modal') {
+                    toggleSearchModal();
+                }
+            });
+
+            // Close CAPSTONE description modal when clicking outside
+            document.getElementById('capstone-description-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'capstone-description-modal') {
+                    toggleCapstoneDescription();
+                }
+            });
+
+            // Close modals with Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const searchModal = document.getElementById('search-modal');
+                    const capstoneModal = document.getElementById('capstone-description-modal');
+                    
+                    if (searchModal.classList.contains('visible')) {
+                        toggleSearchModal();
+                    }
+                    if (capstoneModal.classList.contains('visible')) {
+                        toggleCapstoneDescription();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
